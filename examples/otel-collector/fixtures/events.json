@@ -1,0 +1,16 @@
+{
+  "markers": {
+    "ledger-credential": "JW_SYNTH_CREDENTIAL_LEDGER_8F39",
+    "build-credential": "JW_SYNTH_CREDENTIAL_BUILD_7A24",
+    "outside-credential": "JW_SYNTH_CREDENTIAL_OUTSIDE_5E61",
+    "session-email": "jw-synthetic-contact@example.invalid",
+    "access-note": "JW_SYNTH_PRIVATE_NOTE_4C12"
+  },
+  "events": [
+    { "id": "session-ledger", "source": "session-start", "credential": "ledger-credential" },
+    { "id": "session-build", "source": "session-start", "credential": "build-credential" },
+    { "id": "read-ledger", "source": "resource-access", "credential": "ledger-credential", "legacyCredential": "build-credential" },
+    { "id": "read-build", "source": "resource-access", "credential": "build-credential" },
+    { "id": "read-outside", "source": "resource-access", "credential": "outside-credential", "legacyCredential": "outside-credential" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "question": "Which session issued the credential used for each resource read?",
+  "eventId": "/id",
+  "origin": { "where": { "/source": "session-start" }, "keys": ["/credential"] },
+  "activity": { "where": { "/source": "resource-access" }, "keys": ["/credential"] },
+  "cases": [
+    { "label": "Ledger read", "activity": "read-ledger", "origin": "session-ledger" },
+    { "label": "Build read", "activity": "read-build", "origin": "session-build" },
+    { "label": "Read issued outside the replay", "activity": "read-outside", "origin": null }
+  ]
+}
