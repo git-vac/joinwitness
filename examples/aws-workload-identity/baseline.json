@@ -1,0 +1,115 @@
+{
+  "fixture": "Hand-authored synthetic CloudTrail audit records for two GitHub Actions jobs.",
+  "Records": [
+    {
+      "eventVersion": "1.08",
+      "eventID": "fixture-sts-ledger",
+      "eventTime": "2025-01-15T10:00:00Z",
+      "eventCategory": "Management",
+      "eventSource": "sts.amazonaws.com",
+      "eventName": "AssumeRoleWithWebIdentity",
+      "readOnly": true,
+      "userIdentity": {
+        "type": "WebIdentityUser",
+        "userName": "repo:example-org/example-repo:ref:refs/heads/main",
+        "identityProvider": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "requestParameters": {
+        "roleArn": "arn:aws:iam::111122223333:role/joinwitness-ledger",
+        "roleSessionName": "fixture-run-ledger"
+      },
+      "responseElements": {
+        "credentials": {
+          "accessKeyId": "fixture-ledger-access-key",
+          "sessionToken": "fixture-ledger-session-token"
+        },
+        "assumedRoleUser": {
+          "arn": "arn:aws:sts::111122223333:assumed-role/joinwitness-ledger/fixture-run-ledger"
+        },
+        "audience": "sts.amazonaws.com",
+        "subjectFromWebIdentityToken": "repo:example-org/example-repo:ref:refs/heads/main"
+      }
+    },
+    {
+      "eventVersion": "1.08",
+      "eventID": "fixture-sts-build",
+      "eventTime": "2025-01-15T10:00:02Z",
+      "eventCategory": "Management",
+      "eventSource": "sts.amazonaws.com",
+      "eventName": "AssumeRoleWithWebIdentity",
+      "readOnly": true,
+      "userIdentity": {
+        "type": "WebIdentityUser",
+        "userName": "repo:example-org/example-repo:ref:refs/heads/main",
+        "identityProvider": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "requestParameters": {
+        "roleArn": "arn:aws:iam::111122223333:role/joinwitness-build",
+        "roleSessionName": "fixture-run-build"
+      },
+      "responseElements": {
+        "credentials": {
+          "accessKeyId": "fixture-build-access-key",
+          "sessionToken": "fixture-build-session-token"
+        },
+        "assumedRoleUser": {
+          "arn": "arn:aws:sts::111122223333:assumed-role/joinwitness-build/fixture-run-build"
+        },
+        "audience": "sts.amazonaws.com",
+        "subjectFromWebIdentityToken": "repo:example-org/example-repo:ref:refs/heads/main"
+      }
+    },
+    {
+      "eventVersion": "1.09",
+      "eventID": "fixture-read-ledger",
+      "requestID": "fixture-request-01",
+      "eventTime": "2025-01-15T10:01:00Z",
+      "eventCategory": "Data",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/joinwitness-ledger/fixture-run-ledger",
+        "accessKeyId": "fixture-ledger-access-key"
+      },
+      "requestParameters": { "bucketName": "fixture-joinwitness-demo", "key": "ledger.txt" },
+      "responseElements": null,
+      "resources": [{ "type": "AWS::S3::Object", "ARN": "arn:aws:s3:::fixture-joinwitness-demo/ledger.txt" }]
+    },
+    {
+      "eventVersion": "1.09",
+      "eventID": "fixture-read-build",
+      "requestID": "fixture-request-02",
+      "eventTime": "2025-01-15T10:01:03Z",
+      "eventCategory": "Data",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/joinwitness-build/fixture-run-build",
+        "accessKeyId": "fixture-build-access-key"
+      },
+      "requestParameters": { "bucketName": "fixture-joinwitness-demo", "key": "build.txt" },
+      "responseElements": null,
+      "resources": [{ "type": "AWS::S3::Object", "ARN": "arn:aws:s3:::fixture-joinwitness-demo/build.txt" }]
+    },
+    {
+      "eventVersion": "1.09",
+      "eventID": "fixture-denied-ledger",
+      "requestID": "fixture-request-03",
+      "eventTime": "2025-01-15T10:01:04Z",
+      "eventCategory": "Data",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "errorCode": "AccessDenied",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/joinwitness-build/fixture-run-build",
+        "accessKeyId": "fixture-build-access-key"
+      },
+      "requestParameters": { "bucketName": "fixture-joinwitness-demo", "key": "ledger.txt" },
+      "responseElements": null,
+      "resources": [{ "type": "AWS::S3::Object", "ARN": "arn:aws:s3:::fixture-joinwitness-demo/ledger.txt" }]
+    }
+  ]
+}

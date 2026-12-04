@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "question": "Which AWS role session made each GetObject request after audit log redaction?",
+  "eventId": "/eventID",
+  "origin": {
+    "where": {
+      "/eventCategory": "Management",
+      "/eventSource": "sts.amazonaws.com",
+      "/eventName": "AssumeRoleWithWebIdentity"
+    },
+    "keys": ["/responseElements/credentials/accessKeyId"]
+  },
+  "activity": {
+    "where": {
+      "/eventCategory": "Data",
+      "/eventSource": "s3.amazonaws.com",
+      "/eventName": "GetObject",
+      "/userIdentity/type": "AssumedRole"
+    },
+    "keys": ["/userIdentity/accessKeyId"]
+  },
+  "cases": [
+    { "label": "Ledger job read ledger.txt", "activity": "fixture-read-ledger", "origin": "fixture-sts-ledger" },
+    { "label": "Build job read build.txt", "activity": "fixture-read-build", "origin": "fixture-sts-build" },
+    { "label": "Build job denied on ledger.txt", "activity": "fixture-denied-ledger", "origin": "fixture-sts-build" }
+  ]
+}

@@ -1,0 +1,12 @@
+processors:
+  transform/use-legacy-field:
+    error_mode: propagate
+    log_statements:
+      # This faulty normalization trusts a legacy field that can be stale or missing.
+      - delete_key(log.attributes, "credential.id") where resource.attributes["service.name"] == "resource-access"
+      - set(log.attributes["credential.id"], log.attributes["legacy.credential.id"]) where resource.attributes["service.name"] == "resource-access" and log.attributes["legacy.credential.id"] != nil
+
+service:
+  pipelines:
+    logs:
+      processors: [transform/use-legacy-field, transform/redact]

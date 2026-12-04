@@ -39,6 +39,36 @@ node bin/joinwitness.js replay swapped | node bin/joinwitness.js check --contrac
 
 The example joins the temporary access key ID returned by STS `AssumeRole` to the access key ID recorded under the later event’s `userIdentity`. The fixtures contain invented identifiers. [AWS STS events in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html) · [CloudTrail identity fields](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html)
 
+The [AWS workload identity example](examples/aws-workload-identity/README.md) applies the same checker to GitHub Actions OIDC session issuance, successful S3 reads, and a denied read. It includes an offline replay and Terraform for a dedicated sandbox.
+
+## Run the OpenTelemetry Collector replay
+
+With Node.js 22 or newer, download the **OpenTelemetry Collector Contrib 0.143.0** archive for your OS and architecture and compare its SHA-256 digest with the release checksum file. Extract `otelcol-contrib` (`otelcol-contrib.exe` on Windows) and put it on your PATH. The runner checks the version. Both demos run without Docker. [Collector Contrib 0.143.0 release and checksums](https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v0.143.0)
+
+```sh
+node examples/otel-collector/demo.js
+```
+
+For an extracted binary outside your PATH, add `--collector /path/to/otelcol-contrib` to the command. The runner starts a fresh local Collector for each [configuration](examples/otel-collector/config/). It sends the same [synthetic fixtures](examples/otel-collector/fixtures/) as two OTLP/HTTP requests, one for session starts and one for resource access. The receiver listens on a temporary loopback port and the file exporter writes OTLP JSONL in a fresh temporary directory.
+
+The runner scans the complete export for the five fixture markers and checks the exported event IDs and sources against the input. It then projects the event ID, source and join field into JSON and sends that to the existing `joinwitness check` command with the hand-labeled contract. See the [sample report from a live run](examples/otel-collector/sample-report.json).
+
+| Configuration | Exported events | Synthetic markers in export | Attribution |
+| --- | ---: | --- | --- |
+| `passthrough` | 5 | 5 of 5 detected | 3/3 correct, including the outside control |
+| `broken-redaction` | 5 | 0 of 5 detected | 1/3 correct. The ledger read points to the build session, the build read has no usable key, and the outside control remains unlinked. |
+| `preserving-redaction` | 5 | 0 of 5 detected | 3/3 correct. Both reads point to their issuing sessions and the outside control remains unlinked. |
+
+Both redacting configurations hash the retained credential join field, remove the legacy field and test email, and replace the access note. The broken configuration first substitutes a stale or absent legacy credential on resource reads. The record count stays at five even though two of the three attribution checks change.
+
+The JSON report lists the exposure and attribution outcomes independently. JoinWitness reports a unique incorrect match as `wrong-origin`, multiple matches as `ambiguous`, an unusable activity key as `activity-key-missing`, and zero matches for a usable positive key as `no-match`. A usable negative control with zero matches is `correctly-unlinked`.
+
+The demo exits **0** when all three configurations reproduce their expected outcomes, **1** when a completed run gives different results, or **2** on a technical failure. Collector errors, partial acknowledgements, empty or incomplete exports, duplicate IDs, changed sources and parsing failures take the technical failure path. The default `node --test` suite exercises the adapter and failure paths without installing the Collector.
+
+### Collector replay limitations
+
+The exposure check covers literal fixture markers in this file export, including JSON-escaped strings. Its conclusions apply to those five markers. The unkeyed SHA-256 transform preserves joins and permits guessing low-entropy inputs. The fixture, export and report are intended for a bounded synthetic replay. The runner holds the export in memory and removes its temporary files after the run.
+
 ## Test a pipeline change
 
 1. Capture a bounded replay with known relationships. Include distinct sessions and, where possible, an activity whose origin is outside the replay. Keep a stable, unique event ID through both pipeline versions.

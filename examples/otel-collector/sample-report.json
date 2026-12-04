@@ -1,0 +1,125 @@
+{
+  "collector": "otelcol-contrib",
+  "version": "0.143.0",
+  "scenarios": [
+    {
+      "scenario": "passthrough",
+      "exportedEvents": 5,
+      "exposure": {
+        "status": "detected",
+        "markers": [
+          "access-note",
+          "build-credential",
+          "ledger-credential",
+          "outside-credential",
+          "session-email"
+        ]
+      },
+      "attribution": {
+        "status": "pass",
+        "passed": 3,
+        "total": 3,
+        "cases": [
+          {
+            "activity": "read-ledger",
+            "expected": "session-ledger",
+            "status": "correct",
+            "matches": [
+              "session-ledger"
+            ]
+          },
+          {
+            "activity": "read-build",
+            "expected": "session-build",
+            "status": "correct",
+            "matches": [
+              "session-build"
+            ]
+          },
+          {
+            "activity": "read-outside",
+            "expected": null,
+            "status": "correctly-unlinked",
+            "matches": []
+          }
+        ]
+      },
+      "expectedOutcomesObserved": true
+    },
+    {
+      "scenario": "broken-redaction",
+      "exportedEvents": 5,
+      "exposure": {
+        "status": "absent",
+        "markers": []
+      },
+      "attribution": {
+        "status": "regression",
+        "passed": 1,
+        "total": 3,
+        "cases": [
+          {
+            "activity": "read-ledger",
+            "expected": "session-ledger",
+            "status": "wrong-origin",
+            "matches": [
+              "session-build"
+            ]
+          },
+          {
+            "activity": "read-build",
+            "expected": "session-build",
+            "status": "activity-key-missing",
+            "matches": []
+          },
+          {
+            "activity": "read-outside",
+            "expected": null,
+            "status": "correctly-unlinked",
+            "matches": []
+          }
+        ]
+      },
+      "expectedOutcomesObserved": true
+    },
+    {
+      "scenario": "preserving-redaction",
+      "exportedEvents": 5,
+      "exposure": {
+        "status": "absent",
+        "markers": []
+      },
+      "attribution": {
+        "status": "pass",
+        "passed": 3,
+        "total": 3,
+        "cases": [
+          {
+            "activity": "read-ledger",
+            "expected": "session-ledger",
+            "status": "correct",
+            "matches": [
+              "session-ledger"
+            ]
+          },
+          {
+            "activity": "read-build",
+            "expected": "session-build",
+            "status": "correct",
+            "matches": [
+              "session-build"
+            ]
+          },
+          {
+            "activity": "read-outside",
+            "expected": null,
+            "status": "correctly-unlinked",
+            "matches": []
+          }
+        ]
+      },
+      "expectedOutcomesObserved": true
+    }
+  ],
+  "expectedOutcomesObserved": true
+}
